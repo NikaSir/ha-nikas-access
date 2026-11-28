@@ -1,8 +1,8 @@
-/* NikaS Access v1.0.0-beta001 | generated from frontend/src | do not edit bundle directly */
+/* NikaS Access v1.0.0-beta002 | generated from frontend/src | do not edit bundle directly */
 
 /* source: constants.js */
 const ELEMENT_NAME = "nikas-access-panel";
-const UI_VERSION = "1.0.0-beta001";
+const UI_VERSION = "1.0.0-beta002";
 const PANEL_ROOT = "/dashboard-access-v1";
 const ROOT_PATH = "/dashboard-access-v1/home";
 const PARENT_ROUTE = "/home/overview";
@@ -132,6 +132,17 @@ function gateControlModel(hass, gate) {
   return { text: "Нет данных управления", tone: "red", icon: "mdi:lan-disconnect" };
 }
 
+function gateConnectionModel(hass, gate) {
+  const state = normalizedState(stateObject(hass, gate.controlEntityId)?.state);
+  if (hass?.connected === false || (hass?.connected === true && state === "unavailable")) {
+    return { tone: "orange", icon: "mdi:cloud-off-outline", text: "Канал управления в HA недоступен" };
+  }
+  if (hass?.connected === true && ["open", "closed", "opening", "closing"].includes(state)) {
+    return { tone: "green", icon: "mdi:cloud", text: "Канал управления в HA доступен" };
+  }
+  return { tone: "gray", icon: "mdi:cloud-question-outline", text: "Доступность канала управления в HA неизвестна" };
+}
+
 function commandAvailable(hass, command) {
   return hasUsableState(hass, command.entityId) && typeof hass?.callService === "function";
 }
@@ -221,17 +232,19 @@ function nikasShellV2Styles() {
       display:grid;place-items:center;color:var(--primary-text-color,#17191c);cursor:pointer
     }
     .nikas-shell__side-action--right{justify-self:end;color:var(--primary-color,#03a9d9)}
+    .nikas-shell__side-action--refresh{color:#fff;background:#1c1c1c;background:color-mix(in srgb,var(--card-background-color,#fff) 8%,#1c1c1c)}
+    .nikas-shell__side-action--refresh[data-nikas-color-mode="light"]{color:#000;background:#fff}
     .nikas-shell__side-action:disabled{opacity:.55;cursor:wait}
     .nikas-shell__side-action ha-icon{--mdc-icon-size:25px}
     .nikas-shell__title{
       justify-self:center;inline-size:min(360px,100%);block-size:52px;padding:5px 14px;
-      border:1px solid color-mix(in srgb,var(--primary-color,#03a9d9) 24%,var(--divider-color,#dfe3e8));
-      border-radius:16px;background:color-mix(in srgb,var(--primary-color,#03a9d9) 5%,var(--card-background-color,#fff));
-      box-shadow:0 5px 16px rgba(23,45,76,.06);color:inherit;display:grid;place-content:center;
+      border:1px solid color-mix(in srgb,var(--primary-color,#03a9d9) 12%,var(--divider-color,#dfe3e8));
+      border-radius:16px;background:color-mix(in srgb,var(--primary-color,#03a9d9) 3%,var(--card-background-color,#fff));
+      box-shadow:0 5px 16px rgba(23,45,76,.06);color:inherit;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;
       text-align:center;cursor:pointer;line-height:1.08
     }
-    .nikas-shell__title strong{display:block;max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:23px;font-weight:800}
-    .nikas-shell__title small{display:block;font-size:14px;font-weight:560;color:var(--secondary-text-color,#68737d)}
+    .nikas-shell__title strong{display:block;max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:22px;font-weight:700}
+    .nikas-shell__title small{display:block;max-inline-size:100%;white-space:nowrap;font-size:clamp(11px,calc((100cqi - 150px) * .057),14px);font-weight:500;font-variant-numeric:tabular-nums;color:var(--secondary-text-color,#68737d)}
     .nikas-shell__title:active{
       transform:scale(.985);border-color:color-mix(in srgb,var(--primary-color,#03a9d9) 42%,var(--divider-color,#dfe3e8));
       background:color-mix(in srgb,var(--primary-color,#03a9d9) 13%,var(--card-background-color,#fff));
@@ -275,7 +288,7 @@ function nikasShellV2Styles() {
     @container nikas-panel (max-width:359px){
       .nikas-shell__header{grid-template-columns:48px minmax(0,1fr) 48px}
       .nikas-shell__title{inline-size:100%;padding-inline:8px}
-      .nikas-shell__title strong{font-size:21px}.nikas-shell__title small{font-size:13px}
+      .nikas-shell__title strong{font-size:20px}.nikas-shell__title small{font-size:clamp(11px,calc((100cqi - 135px) * .055),12px)}
     }
   `;
 }
@@ -892,6 +905,21 @@ function renderStatusesView() {
 }
 
 /* source: views/gates-view.js */
+function renderGateIndicators() {
+  return `
+    <span class="gate-indicators">
+      <span class="gate-indicator" data-gate-connection data-tone="gray"
+        role="img" aria-label="Доступность канала управления в HA неизвестна">
+        <ha-icon icon="mdi:cloud-question-outline" aria-hidden="true"></ha-icon>
+      </span>
+      <span class="gate-indicator" data-tone="gray" data-gate-freshness
+        role="img" aria-label="Свежесть положения: не подтверждена">
+        <ha-icon icon="mdi:clock-outline" aria-hidden="true"></ha-icon>
+        <span class="gate-indicator-badge" aria-hidden="true">?</span>
+      </span>
+    </span>`;
+}
+
 function renderGatesView() {
   return `
     <section class="panel-view" data-view-panel="gates" aria-labelledby="gates-title" hidden>
@@ -904,7 +932,11 @@ function renderGatesView() {
         <article class="gate-card" data-gate="sectional">
           <div class="gate-heading">
             <span class="gate-visual"><ha-icon icon="mdi:garage-variant"></ha-icon></span>
-            <span><h2>Секционные ворота</h2><p>Положение — только по датчику</p></span>
+            <div>
+              <div class="gate-title"><h2>Секционные ворота</h2>${renderGateIndicators()}</div>
+              <p data-gate-connection-text>Доступность канала управления в HA неизвестна</p>
+              <p>Положение — только по датчику. Свежесть не подтверждена.</p>
+            </div>
           </div>
           <div class="status-list">
             <button class="status-row tone-red" type="button" data-status="sectional-position" data-entity="${SECTIONAL_POSITION_ENTITY}">
@@ -933,7 +965,11 @@ function renderGatesView() {
         <article class="gate-card" data-gate="swing">
           <div class="gate-heading">
             <span class="gate-visual"><ha-icon icon="mdi:gate"></ha-icon></span>
-            <span><h2>Распашные ворота</h2><p>Положение — только по датчику</p></span>
+            <div>
+              <div class="gate-title"><h2>Распашные ворота</h2>${renderGateIndicators()}</div>
+              <p data-gate-connection-text>Доступность канала управления в HA неизвестна</p>
+              <p>Положение — только по датчику. Свежесть не подтверждена.</p>
+            </div>
           </div>
           <div class="status-list">
             <button class="status-row tone-red" type="button" data-status="swing-position" data-entity="${SWING_POSITION_ENTITY}">
@@ -1091,10 +1127,11 @@ function renderDiagnosticsView() {
 function panelStyles() {
   return `
     @keyframes nikas-refresh-spin{to{transform:rotate(360deg)}}
-    .refresh.is-busy ha-icon{animation:nikas-refresh-spin .8s linear infinite}
+    .refresh.is-busy ha-icon{animation:nikas-refresh-spin .9s linear infinite}
     .refresh.is-success{color:#43a047}
     .refresh.is-error{color:#e53935}
     @media (prefers-reduced-motion:reduce){.refresh.is-busy ha-icon{animation:none}}
+    .visually-hidden{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     .domain-content{width:min(760px,100%);min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:11px}
     .panel-view{display:flex;min-width:0;flex-direction:column;gap:11px}
     .panel-view.active{animation:view-in .16s ease-out}
@@ -1156,6 +1193,18 @@ function panelStyles() {
     }
     .gate-visual ha-icon{--mdc-icon-size:30px}
     .gate-heading h2{margin:0;font-size:20px;line-height:1.08}.gate-heading p{margin:3px 0 0;color:var(--secondary-text-color,#68737d);font-size:12px}
+    .gate-title{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+    .gate-indicators{display:flex;gap:4px}
+    .gate-indicator{display:grid;place-items:center;position:relative;inline-size:20px;block-size:20px}
+    .gate-indicator ha-icon{--mdc-icon-size:18px}
+    .gate-indicator[data-tone="green"]{color:var(--success-color,#2e7d32)}
+    .gate-indicator[data-tone="orange"]{color:var(--warning-color,#ed6c02)}
+    .gate-indicator[data-tone="gray"]{color:var(--secondary-text-color,#68737d)}
+    .gate-indicator-badge{
+      position:absolute;inset-inline-end:0;inset-block-start:0;inline-size:10px;block-size:10px;
+      display:grid;place-items:center;border-radius:50%;font-size:9px;font-weight:700;line-height:1;
+      background:var(--card-background-color,#fff)
+    }
     .status-list{display:grid;gap:7px}
     .status-row{
       width:100%;min-height:49px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--summary-color,#7b858f) 25%,var(--divider-color,#ddd));
@@ -1254,7 +1303,6 @@ class NikasAccessPanel extends HTMLElement {
     super();
     this.attachShadow({ mode: "open" });
     this._hass = null;
-    this._panel = null;
     this._mounted = false;
     this._activeView = "statuses";
     this._stateFrame = null;
@@ -1292,7 +1340,8 @@ class NikasAccessPanel extends HTMLElement {
   }
 
   set panel(value) {
-    this._panel = value;
+    this._integrationVersion = value?.config?.integration_version;
+    if (this._mounted) this.patchHeaderVersion();
   }
 
   set hass(value) {
@@ -1305,6 +1354,7 @@ class NikasAccessPanel extends HTMLElement {
 
   connectedCallback() {
     this.mountShell();
+    this.patchRegistryRefresh();
     this._scrollBoundaryGuardCleanup?.();
     this._scrollBoundaryGuardCleanup = createNikasShellScrollBoundaryGuard({
       host: this,
@@ -1375,12 +1425,12 @@ class NikasAccessPanel extends HTMLElement {
           <button class="nikas-shell__title title-return" type="button" data-return-home
             aria-label="Контроль доступа — перейти к главному обзору">
             <strong>Контроль доступа</strong>
-            <small>UI v${UI_VERSION}</small>
+            <small data-panel-version></small>
           </button>
-          <button class="nikas-shell__side-action nikas-shell__side-action--right shell-button refresh"
+          <button class="nikas-shell__side-action nikas-shell__side-action--right nikas-shell__side-action--refresh shell-button refresh"
             type="button" data-registry-retry
-            aria-label="Обновить реестры Home Assistant" title="Обновить реестры Home Assistant">
-            <ha-icon icon="mdi:refresh"></ha-icon>
+            aria-label="Обновить" title="Обновить реестры Home Assistant" aria-busy="false">
+            <ha-icon icon="mdi:refresh" aria-hidden="true"></ha-icon>
           </button>
         </header>
 
@@ -1437,6 +1487,7 @@ class NikasAccessPanel extends HTMLElement {
 
         <div class="zoom-toast" aria-live="polite">Масштаб 100%</div>
         <div class="command-toast" aria-live="polite"></div>
+        <span class="visually-hidden" role="status" data-refresh-status></span>
       </div>`;
 
     this._viewport = this.shadowRoot.getElementById("viewport");
@@ -1449,6 +1500,9 @@ class NikasAccessPanel extends HTMLElement {
     this._zoomToast = this.shadowRoot.querySelector(".zoom-toast");
     this._commandToast = this.shadowRoot.querySelector(".command-toast");
     this._refreshButton = this.shadowRoot.querySelector("[data-registry-retry]");
+    this._versionLine = this.shadowRoot.querySelector("[data-panel-version]");
+    this._refreshStatus = this.shadowRoot.querySelector("[data-refresh-status]");
+    this.patchHeaderVersion();
     this.shadowRoot.addEventListener("click", (event) => this.controlClick(event));
     this.shadowRoot.addEventListener("pointerdown", (event) => this.tapPointerDown(event), { passive: true });
     this.shadowRoot.addEventListener("pointermove", (event) => this.tapPointerMove(event), { passive: true });
@@ -1522,22 +1576,21 @@ class NikasAccessPanel extends HTMLElement {
     this._refreshResultTimer = null;
     this._refreshPhase = "busy";
     const startedAt = Date.now();
-    this.scheduleStatePatch();
+    this.patchRegistryRefresh();
 
-    await this.loadRegistries(true);
+    const success = await this.loadRegistries(true);
     const remaining = Math.max(0, REFRESH_MIN_BUSY_MS - (Date.now() - startedAt));
     if (remaining > 0) await new Promise((resolve) => window.setTimeout(resolve, remaining));
     if (requestId !== this._refreshRequestId || !this.isConnected) return;
 
-    const success = !this._registryError;
     this._refreshPhase = success ? "success" : "error";
-    if (!success) this.showCommandToast(`Не удалось обновить реестры: ${this._registryError}`);
-    this.scheduleStatePatch();
+    if (!success) this.showCommandToast("Не удалось обновить реестры Home Assistant");
+    this.patchRegistryRefresh();
     this._refreshResultTimer = window.setTimeout(() => {
       if (requestId !== this._refreshRequestId) return;
       this._refreshResultTimer = null;
       this._refreshPhase = "idle";
-      this.scheduleStatePatch();
+      this.patchRegistryRefresh();
     }, REFRESH_RESULT_MS);
   }
 
@@ -1716,16 +1769,26 @@ class NikasAccessPanel extends HTMLElement {
   }
 
   async loadRegistries(force = false) {
-    if (this._registryLoading) return;
-    if (this._registries && !force) return;
+    if (this._registryLoading || (this._registries && !force)) return false;
     const loadId = ++this._registryLoadId;
     this._registryLoading = true;
     this._registryError = "";
     this.scheduleStatePatch();
 
     try {
-      let snapshot = this.hassRegistrySnapshot();
-      if (!snapshot) {
+      let snapshot = force ? null : this.hassRegistrySnapshot();
+      if (force) {
+        if (!this.registryTransport()) throw new Error("Соединение Home Assistant ещё не готово");
+        const registryTypes = ["device", "entity", "label"];
+        const results = await Promise.allSettled(
+          registryTypes.map((type) => this.registryRequest(`config/${type}_registry/list`)),
+        );
+        if (!results.every((result) => result.status === "fulfilled" && Array.isArray(result.value))) {
+          throw new Error("Home Assistant не вернул полный набор реестров");
+        }
+        const [devices, entities, labels] = results.map((result) => result.value);
+        snapshot = { devices, entities, labels };
+      } else if (!snapshot) {
         const [devices, entities] = await Promise.all([
           this.registryRequest("config/device_registry/list"),
           this.registryRequest("config/entity_registry/list"),
@@ -1736,7 +1799,7 @@ class NikasAccessPanel extends HTMLElement {
         snapshot = { devices, entities, labels: [] };
       }
 
-      if (snapshot.labels.length === 0 && this.registryTransport()) {
+      if (!force && snapshot.labels.length === 0 && this.registryTransport()) {
         try {
           const labels = await this.registryRequest("config/label_registry/list");
           if (Array.isArray(labels)) snapshot.labels = labels;
@@ -1745,12 +1808,12 @@ class NikasAccessPanel extends HTMLElement {
         }
       }
 
-      if (loadId !== this._registryLoadId) return;
+      if (loadId !== this._registryLoadId) return false;
       this.applyRegistries(snapshot);
+      return true;
     } catch (error) {
-      if (loadId !== this._registryLoadId) return;
-      this._registryError = errorText(error);
-      this.scheduleStatePatch();
+      if (loadId === this._registryLoadId) this._registryError = errorText(error);
+      return false;
     } finally {
       if (loadId === this._registryLoadId) {
         this._registryLoading = false;
@@ -1880,6 +1943,8 @@ class NikasAccessPanel extends HTMLElement {
     this.patchStatus("diagnostic-sectional-position", sectionalPosition);
     this.patchStatus("diagnostic-sectional-control", sectionalControl);
     this.patchStatus("diagnostic-swing-control", swingControl);
+    this.patchGateConnection(GATES.sectional);
+    this.patchGateConnection(GATES.swing);
     this.patchAccessDeviceStates();
     this.patchRegistryRefresh();
     this.patchCommandLocks();
@@ -1897,7 +1962,29 @@ class NikasAccessPanel extends HTMLElement {
     }
   }
 
+  patchHeaderVersion() {
+    const installed = this._integrationVersion;
+    const version = typeof installed === "string" && /^\d+\.\d+\.\d+(?:-beta\d{3})?$/.test(installed)
+      ? installed
+      : "—";
+    const text = `UI v${UI_VERSION} / ${version}`;
+    if (this._versionLine.textContent !== text) this._versionLine.textContent = text;
+  }
+
+  patchGateConnection(gate) {
+    const card = this.shadowRoot.querySelector(`[data-gate="${gate.key}"]`);
+    const indicator = card.querySelector("[data-gate-connection]");
+    const text = card.querySelector("[data-gate-connection-text]");
+    const icon = indicator.querySelector("ha-icon");
+    const model = gateConnectionModel(this._hass, gate);
+    if (indicator.dataset.tone !== model.tone) indicator.dataset.tone = model.tone;
+    if (indicator.getAttribute("aria-label") !== model.text) indicator.setAttribute("aria-label", model.text);
+    if (icon.getAttribute("icon") !== model.icon) icon.setAttribute("icon", model.icon);
+    if (text.textContent !== model.text) text.textContent = model.text;
+  }
+
   patchRegistryRefresh() {
+    const button = this._refreshButton;
     const phase = this._refreshPhase;
     const busy = phase === "busy" || (phase === "idle" && this._registryLoading);
     const resultPhase = phase === "success" || phase === "error";
@@ -1906,26 +1993,28 @@ class NikasAccessPanel extends HTMLElement {
       : phase === "error"
         ? "mdi:alert-circle-outline"
         : "mdi:refresh";
-    const title = phase === "success"
-      ? "Реестры обновлены"
+    const label = phase === "success"
+      ? "Запрос обновления выполнен"
       : phase === "error"
-        ? "Ошибка обновления реестров — нажмите, чтобы повторить"
+        ? "Не удалось обновить данные"
         : busy
-          ? "Реестры обновляются"
-          : "Обновить реестры Home Assistant";
-    for (const button of this.shadowRoot.querySelectorAll("[data-registry-retry]")) {
-      if (button.disabled !== busy) button.disabled = busy;
-      button.classList.toggle("is-busy", busy);
-      button.classList.toggle("is-success", phase === "success");
-      button.classList.toggle("is-error", phase === "error");
-      const icon = button.querySelector("ha-icon");
-      if (icon?.getAttribute("icon") !== iconName) icon?.setAttribute("icon", iconName);
-      const ariaBusy = String(busy);
-      if (button.getAttribute("aria-busy") !== ariaBusy) button.setAttribute("aria-busy", ariaBusy);
-      if (button.getAttribute("aria-label") !== title) button.setAttribute("aria-label", title);
-      if (button.title !== title) button.title = title;
-      if (!resultPhase && !busy && button.getAttribute("aria-busy") !== "false") button.setAttribute("aria-busy", "false");
-    }
+          ? "Обновление данных"
+          : "Обновить";
+    const dark = this._hass?.themes?.darkMode ?? window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const mode = dark ? "dark" : "light";
+    if (button.dataset.nikasColorMode !== mode) button.dataset.nikasColorMode = mode;
+    if (button.disabled !== busy) button.disabled = busy;
+    button.classList.toggle("is-busy", busy);
+    button.classList.toggle("is-success", phase === "success");
+    button.classList.toggle("is-error", phase === "error");
+    const icon = button.querySelector("ha-icon");
+    if (icon.getAttribute("icon") !== iconName) icon.setAttribute("icon", iconName);
+    if (button.getAttribute("aria-busy") !== String(busy)) button.setAttribute("aria-busy", String(busy));
+    if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
+    const title = busy || resultPhase ? label : "Обновить реестры Home Assistant";
+    if (button.title !== title) button.title = title;
+    const announcement = phase === "success" ? label : "";
+    if (this._refreshStatus.textContent !== announcement) this._refreshStatus.textContent = announcement;
   }
 
   registryStatusModel() {

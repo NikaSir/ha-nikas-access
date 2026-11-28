@@ -8,7 +8,7 @@ CONSTANTS = ROOT / "custom_components" / "nikas_access" / "frontend" / "src" / "
 
 
 class RefreshContractTests(unittest.TestCase):
-    def test_refresh_action_contract_v11_is_implemented(self):
+    def test_refresh_action_contract_v13_is_implemented(self):
         source = SOURCE.read_text(encoding="utf-8")
         styles = STYLES.read_text(encoding="utf-8")
         constants = CONSTANTS.read_text(encoding="utf-8")
@@ -21,6 +21,7 @@ class RefreshContractTests(unittest.TestCase):
         self.assertIn('button.classList.toggle("is-error", phase === "error")', source)
         self.assertIn('window.clearTimeout(this._refreshResultTimer)', source)
         self.assertIn("prefers-reduced-motion:reduce", styles)
+        self.assertIn("nikas-refresh-spin .9s linear infinite", styles)
         self.assertIn(".refresh.is-success{color:#43a047}", styles)
         self.assertIn(".refresh.is-error{color:#e53935}", styles)
 

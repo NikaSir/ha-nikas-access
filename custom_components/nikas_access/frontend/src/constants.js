@@ -1,5 +1,5 @@
 const ELEMENT_NAME = "nikas-access-panel";
-const UI_VERSION = "1.0.0-beta001";
+const UI_VERSION = "1.0.0-beta002";
 const PANEL_ROOT = "/dashboard-access-v1";
 const ROOT_PATH = "/dashboard-access-v1/home";
 const PARENT_ROUTE = "/home/overview";
@@ -127,6 +127,17 @@ function gateControlModel(hass, gate) {
     return { text: "Управление доступно", tone: "green", icon: "mdi:lan-connect" };
   }
   return { text: "Нет данных управления", tone: "red", icon: "mdi:lan-disconnect" };
+}
+
+function gateConnectionModel(hass, gate) {
+  const state = normalizedState(stateObject(hass, gate.controlEntityId)?.state);
+  if (hass?.connected === false || (hass?.connected === true && state === "unavailable")) {
+    return { tone: "orange", icon: "mdi:cloud-off-outline", text: "Канал управления в HA недоступен" };
+  }
+  if (hass?.connected === true && ["open", "closed", "opening", "closing"].includes(state)) {
+    return { tone: "green", icon: "mdi:cloud", text: "Канал управления в HA доступен" };
+  }
+  return { tone: "gray", icon: "mdi:cloud-question-outline", text: "Доступность канала управления в HA неизвестна" };
 }
 
 function commandAvailable(hass, command) {

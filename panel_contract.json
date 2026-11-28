@@ -2,7 +2,7 @@
   "schema_version": 1,
   "integration": {
     "domain": "nikas_access",
-    "version": "1.0.0-beta001"
+    "version": "1.0.0-beta002"
   },
   "panel": {
     "sidebar_title": "Доступ",
@@ -18,7 +18,7 @@
     ],
     "header": {
       "title_line_1": "Контроль доступа",
-      "title_line_2": "UI v1.0.0-beta001",
+      "title_line_2": "UI v1.0.0-beta002 / 1.0.0-beta002",
       "left_action": "home_assistant_menu",
       "right_action": "registry_refresh",
       "title_is_only_return_control": true
@@ -26,8 +26,8 @@
   },
   "shell": {
     "standard_version": "2.2",
-    "navigation_contract_version": "1.2",
-    "source_kit_sha256": "b7dbb84bb2f950fce75591266d6de7dbff824f4d480f455f0b8cbb0866a1c176",
+    "navigation_contract_version": "1.3",
+    "source_kit_sha256": "398d6ff9eb5b1fb11d771e174ae7b010908c276681b1ca14e9757073ee10bb1c",
     "host_boundary": "ha-panel",
     "header_body_px": 60,
     "bottom_nav_body_px": 64,
@@ -104,7 +104,12 @@
   "swing_gate": {
     "control_entity": "cover.umnyi_kontroller_dlia_vorot_roximo_2_door",
     "position_source": "binary_sensor.sensor_do_zb_19_contact",
-    "position_label": "Положение не контролируется"
+    "states": {
+      "on": "Открыто",
+      "off": "Закрыто",
+      "unknown": "Нет данных",
+      "unavailable": "Нет данных"
+    }
   },
   "commands": [
     "cover.open_cover",
@@ -117,7 +122,7 @@
     "entity_ids": {}
   },
   "refresh_action": {
-    "contract_version": "1.1",
+    "contract_version": "1.3",
     "scope": "home_assistant_registry_refresh",
     "minimum_busy_ms": 900,
     "result_visible_ms": 1400,

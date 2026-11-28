@@ -5,12 +5,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = ROOT / "custom_components" / "nikas_access"
-EXPECTED_VERSION = "1.0.0-beta001"
 
 
 def require(condition: bool, message: str) -> None:
@@ -28,19 +28,35 @@ def main() -> None:
     standard = json.loads((ROOT / ".nikas-ui-standard.json").read_text(encoding="utf-8"))
     panel_source = (DOMAIN / "panel.py").read_text(encoding="utf-8")
     frontend = (DOMAIN / "frontend" / "nikas-access-panel.js").read_text(encoding="utf-8")
+    integration_version = manifest["version"]
+    ui_version = panel_manifest["ui_version"]
+    title_version = f"UI v{ui_version} / {integration_version}"
+    refresh = standard["refresh_action_feedback"]
 
     require(manifest["domain"] == "nikas_access", "integration domain drift")
-    require(manifest["version"] == EXPECTED_VERSION, "integration version drift")
-    require(panel_manifest["ui_version"] == EXPECTED_VERSION, "panel version drift")
-    require(contract["integration"]["version"] == EXPECTED_VERSION, "contract version drift")
+    for version in (integration_version, ui_version):
+        require(re.fullmatch(r"\d+\.\d+\.\d+(?:-beta\d{3})?", version), "invalid release version")
+    require(json.loads((ROOT / "package.json").read_text())["version"] == integration_version, "package version drift")
+    require(f'VERSION = "{integration_version}"' in (DOMAIN / "const.py").read_text(), "installed version drift")
+    require(f'const UI_VERSION = "{ui_version}";' in frontend, "shipped UI version drift")
+    require(contract["integration"]["version"] == integration_version, "contract version drift")
     require(standard["standard_version"] == "2.2", "NikaS UI standard drift")
+    require(panel_manifest["nikas_ui_standard"] == standard["standard_version"], "panel UI standard drift")
     require(standard["navigation_contract_version"] == "1.3", "navigation contract drift")
-    require(standard["integration_version"] == EXPECTED_VERSION, "standard integration version drift")
-    require(standard["ui_version"] == EXPECTED_VERSION, "standard UI version drift")
+    require(contract["shell"]["navigation_contract_version"] == standard["navigation_contract_version"], "panel navigation contract drift")
+    require(standard["integration_version"] == integration_version, "standard integration version drift")
+    require(standard["ui_version"] == ui_version, "standard UI version drift")
     require(
-        standard["header_title_line_2"] == f"UI v{EXPECTED_VERSION}",
+        standard["header_title_line_2"] == title_version,
         "standard Header UI version drift",
     )
+    for path, digest in (
+        (standard["standard_path"], standard["standard_sha256"]),
+        (standard["navigation_contract_path"], standard["navigation_contract_sha256"]),
+        (refresh["path"], refresh["sha256"]),
+        ("NIKAS_REFRESH_ACTION_CONTRACT.md", refresh["sha256"]),
+    ):
+        require(hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest, f"vendored contract drift: {path}")
     require(panel_manifest["entry_route"] == "/dashboard-access-v1/home", "entry route drift")
     require(panel_manifest["parent_route"] == "/home/overview", "parent route drift")
     require('PANEL_URL_PATH = "dashboard-access-v1"' in panel_source, "panel root drift")
@@ -54,7 +70,7 @@ def main() -> None:
     require("shadowRoot.innerHTML" in frontend, "initial shell mount missing")
     require(contract["panel"]["internal_views"] == ["statuses", "gates", "intercom", "diagnostics"], "internal navigation drift")
     require(
-        contract["panel"]["header"]["title_line_2"] == f"UI v{EXPECTED_VERSION}",
+        contract["panel"]["header"]["title_line_2"] == title_version,
         "Header UI version drift",
     )
     shell_path = ROOT / standard["shell_source"]
@@ -64,7 +80,7 @@ def main() -> None:
     require(contract["shell"]["source_kit_sha256"] == shell_digest, "panel shell hash drift")
     require(contract["shell"]["host_boundary"] == "ha-panel", "panel must bind to the Home Assistant host")
     require(contract["shell"]["internal_tab_count"] == 4, "Access must retain four internal tabs")
-    require(contract["refresh_action"]["contract_version"] == "1.1", "refresh action contract drift")
+    require(contract["refresh_action"]["contract_version"] == refresh["version"] == "1.3", "refresh action contract drift")
     require(standard["refresh_action_feedback"]["minimum_visible_ms"] == 900, "refresh busy timing drift")
     require(standard["refresh_action_feedback"]["result_visible_ms"] == 1400, "refresh result timing drift")
     require("async runRegistryRefreshAction()" in frontend, "refresh action state machine missing")

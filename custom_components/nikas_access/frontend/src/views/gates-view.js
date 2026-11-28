@@ -1,3 +1,18 @@
+function renderGateIndicators() {
+  return `
+    <span class="gate-indicators">
+      <span class="gate-indicator" data-gate-connection data-tone="gray"
+        role="img" aria-label="Доступность канала управления в HA неизвестна">
+        <ha-icon icon="mdi:cloud-question-outline" aria-hidden="true"></ha-icon>
+      </span>
+      <span class="gate-indicator" data-tone="gray" data-gate-freshness
+        role="img" aria-label="Свежесть положения: не подтверждена">
+        <ha-icon icon="mdi:clock-outline" aria-hidden="true"></ha-icon>
+        <span class="gate-indicator-badge" aria-hidden="true">?</span>
+      </span>
+    </span>`;
+}
+
 function renderGatesView() {
   return `
     <section class="panel-view" data-view-panel="gates" aria-labelledby="gates-title" hidden>
@@ -10,7 +25,11 @@ function renderGatesView() {
         <article class="gate-card" data-gate="sectional">
           <div class="gate-heading">
             <span class="gate-visual"><ha-icon icon="mdi:garage-variant"></ha-icon></span>
-            <span><h2>Секционные ворота</h2><p>Положение — только по датчику</p></span>
+            <div>
+              <div class="gate-title"><h2>Секционные ворота</h2>${renderGateIndicators()}</div>
+              <p data-gate-connection-text>Доступность канала управления в HA неизвестна</p>
+              <p>Положение — только по датчику. Свежесть не подтверждена.</p>
+            </div>
           </div>
           <div class="status-list">
             <button class="status-row tone-red" type="button" data-status="sectional-position" data-entity="${SECTIONAL_POSITION_ENTITY}">
@@ -39,7 +58,11 @@ function renderGatesView() {
         <article class="gate-card" data-gate="swing">
           <div class="gate-heading">
             <span class="gate-visual"><ha-icon icon="mdi:gate"></ha-icon></span>
-            <span><h2>Распашные ворота</h2><p>Положение — только по датчику</p></span>
+            <div>
+              <div class="gate-title"><h2>Распашные ворота</h2>${renderGateIndicators()}</div>
+              <p data-gate-connection-text>Доступность канала управления в HA неизвестна</p>
+              <p>Положение — только по датчику. Свежесть не подтверждена.</p>
+            </div>
           </div>
           <div class="status-list">
             <button class="status-row tone-red" type="button" data-status="swing-position" data-entity="${SWING_POSITION_ENTITY}">
