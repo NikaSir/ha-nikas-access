@@ -99,8 +99,10 @@ class PanelRegistrationTests(unittest.TestCase):
         self.assertEqual(kwargs["sidebar_title"], "Доступ")
         self.assertEqual(
             kwargs["module_url"],
-            "/nikas_access_panel/nikas-access-panel.js?v=1.0.0-beta001",
+            "/nikas_access_panel/nikas-access-panel.js?v=1.0.0-beta002",
         )
+        self.assertEqual(kwargs["config"]["ui_version"], "1.0.0-beta002")
+        self.assertEqual(kwargs["config"]["integration_version"], "1.0.0-beta002")
         self.assertFalse(kwargs["embed_iframe"])
         self.assertTrue(kwargs["handle_safe_area"])
 

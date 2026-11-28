@@ -18,7 +18,7 @@ class PythonSyntaxValidationTests(unittest.TestCase):
         self.root = Path(self.temp.name) / "repository"
         shutil.copytree(
             ROOT, self.root,
-            ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"),
+            ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache", "node_modules"),
         )
 
     def check_repository(self):

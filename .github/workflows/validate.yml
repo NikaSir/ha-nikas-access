@@ -31,6 +31,12 @@ jobs:
         run: python scripts/check_repository.py
       - name: Check hierarchical title navigation
         run: node tests/title_navigation.test.mjs
+      - name: Install Chromium for panel tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Check the production panel in Chromium
+        run: npm run test:browser
 
   hacs:
     name: hacs

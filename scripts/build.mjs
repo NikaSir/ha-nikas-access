@@ -18,7 +18,8 @@ const sourceFiles = [
   "nikas-access-panel.js",
 ];
 
-const banner = `/* NikaS Access v1.0.0-beta001 | generated from frontend/src | do not edit bundle directly */\n`;
+const { ui_version: uiVersion } = JSON.parse(readFileSync(join(sourceRoot, "../../panel_manifest.json"), "utf8"));
+const banner = `/* NikaS Access v${uiVersion} | generated from frontend/src | do not edit bundle directly */\n`;
 const bundle = `${banner}${sourceFiles.map((file) => {
   const body = readFileSync(join(sourceRoot, file), "utf8").trimEnd();
   return `\n/* source: ${file} */\n${body}\n`;

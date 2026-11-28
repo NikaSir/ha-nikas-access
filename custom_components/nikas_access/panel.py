@@ -37,6 +37,7 @@ PANEL_METADATA = {
     "owner": DOMAIN,
     "preferred_view": "home",
     "ui_version": VERSION,
+    "integration_version": VERSION,
     "frontend_bundle": PANEL_BUNDLE,
 }
 

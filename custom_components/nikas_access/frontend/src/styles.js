@@ -1,10 +1,11 @@
 function panelStyles() {
   return `
     @keyframes nikas-refresh-spin{to{transform:rotate(360deg)}}
-    .refresh.is-busy ha-icon{animation:nikas-refresh-spin .8s linear infinite}
+    .refresh.is-busy ha-icon{animation:nikas-refresh-spin .9s linear infinite}
     .refresh.is-success{color:#43a047}
     .refresh.is-error{color:#e53935}
     @media (prefers-reduced-motion:reduce){.refresh.is-busy ha-icon{animation:none}}
+    .visually-hidden{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     .domain-content{width:min(760px,100%);min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:11px}
     .panel-view{display:flex;min-width:0;flex-direction:column;gap:11px}
     .panel-view.active{animation:view-in .16s ease-out}
@@ -66,6 +67,18 @@ function panelStyles() {
     }
     .gate-visual ha-icon{--mdc-icon-size:30px}
     .gate-heading h2{margin:0;font-size:20px;line-height:1.08}.gate-heading p{margin:3px 0 0;color:var(--secondary-text-color,#68737d);font-size:12px}
+    .gate-title{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+    .gate-indicators{display:flex;gap:4px}
+    .gate-indicator{display:grid;place-items:center;position:relative;inline-size:20px;block-size:20px}
+    .gate-indicator ha-icon{--mdc-icon-size:18px}
+    .gate-indicator[data-tone="green"]{color:var(--success-color,#2e7d32)}
+    .gate-indicator[data-tone="orange"]{color:var(--warning-color,#ed6c02)}
+    .gate-indicator[data-tone="gray"]{color:var(--secondary-text-color,#68737d)}
+    .gate-indicator-badge{
+      position:absolute;inset-inline-end:0;inset-block-start:0;inline-size:10px;block-size:10px;
+      display:grid;place-items:center;border-radius:50%;font-size:9px;font-weight:700;line-height:1;
+      background:var(--card-background-color,#fff)
+    }
     .status-list{display:grid;gap:7px}
     .status-row{
       width:100%;min-height:49px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--summary-color,#7b858f) 25%,var(--divider-color,#ddd));
