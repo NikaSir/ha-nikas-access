@@ -180,6 +180,29 @@ try {
   await page.clock.runFor(900);
   await phase("mdi:alert-circle-outline", "Не удалось обновить данные", red);
   assert.deepEqual(await requests(), [...types, ...types, ...types]);
+
+  await page.locator('[data-view-target="diagnostics"]').click();
+  const swingContact = "binary_sensor.sensor_do_zb_19_contact";
+  const swingRelay = "cover.umnyi_kontroller_dlia_vorot_roximo_2_door";
+  const diagnosticContact = page.locator('[data-status="diagnostic-swing-position"]');
+  const gateContact = page.locator('[data-status="swing-position"]');
+  assert.equal(await diagnosticContact.isVisible(), true);
+  assert.equal(await diagnosticContact.getAttribute("data-entity"), swingContact);
+  for (const [position, relayState, label] of [
+    ["off", "open", "Закрыто"], ["on", "closed", "Открыто"],
+    ["unknown", "closed", "Нет данных"], ["unavailable", "closed", "Нет данных"],
+    [null, "closed", "Нет данных"],
+  ]) {
+    await page.evaluate(({ swingContact, swingRelay, position, relayState }) => {
+      const states = { [swingRelay]: { state: relayState } };
+      if (position !== null) states[swingContact] = { state: position };
+      window.updateHass({ states });
+    }, { swingContact, swingRelay, position, relayState });
+    await page.clock.runFor(32);
+    assert.equal(await diagnosticContact.locator("[data-status-text]").textContent(), label);
+    assert.equal(await gateContact.locator("[data-status-text]").textContent(), label);
+  }
+
   assert.deepEqual(pageErrors, []);
   console.log("Production panel browser checks passed");
 } finally {

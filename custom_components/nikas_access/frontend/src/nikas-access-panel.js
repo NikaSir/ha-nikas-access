@@ -641,6 +641,7 @@ class NikasAccessPanel extends HTMLElement {
     this.patchStatus("diagnostic-external", this.accessGroupDiagnosticModel(external));
     this.patchStatus("diagnostic-safety", this.accessGroupDiagnosticModel(safety));
     this.patchStatus("diagnostic-sectional-position", sectionalPosition);
+    this.patchStatus("diagnostic-swing-position", swingPosition);
     this.patchStatus("diagnostic-sectional-control", sectionalControl);
     this.patchStatus("diagnostic-swing-control", swingControl);
     this.patchGateConnection(GATES.sectional);
