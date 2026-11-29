@@ -76,6 +76,10 @@ function renderDiagnosticsView() {
             <ha-icon icon="mdi:garage-alert-variant"></ha-icon>
             <span><small>Датчик секционных ворот</small><strong data-status-text>Нет данных</strong></span>
           </button>
+          <button class="status-row tone-red" type="button" data-status="diagnostic-swing-position" data-entity="${SWING_POSITION_ENTITY}">
+            <ha-icon icon="mdi:gate-alert"></ha-icon>
+            <span><small>Датчик распашных ворот</small><strong data-status-text>Нет данных</strong></span>
+          </button>
           <button class="status-row tone-red" type="button" data-status="diagnostic-sectional-control" data-entity="${SECTIONAL_CONTROL_ENTITY}">
             <ha-icon icon="mdi:lan-disconnect"></ha-icon>
             <span><small>Управление секционными воротами</small><strong data-status-text>Нет данных управления</strong></span>

@@ -2,4 +2,4 @@
 
 DOMAIN = "nikas_access"
 NAME = "NikaS Access"
-VERSION = "1.0.0-beta002"
+VERSION = "1.0.0-beta003"

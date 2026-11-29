@@ -1,8 +1,8 @@
-/* NikaS Access v1.0.0-beta002 | generated from frontend/src | do not edit bundle directly */
+/* NikaS Access v1.0.0-beta003 | generated from frontend/src | do not edit bundle directly */
 
 /* source: constants.js */
 const ELEMENT_NAME = "nikas-access-panel";
-const UI_VERSION = "1.0.0-beta002";
+const UI_VERSION = "1.0.0-beta003";
 const PANEL_ROOT = "/dashboard-access-v1";
 const ROOT_PATH = "/dashboard-access-v1/home";
 const PARENT_ROUTE = "/home/overview";
@@ -1103,6 +1103,10 @@ function renderDiagnosticsView() {
             <ha-icon icon="mdi:garage-alert-variant"></ha-icon>
             <span><small>Датчик секционных ворот</small><strong data-status-text>Нет данных</strong></span>
           </button>
+          <button class="status-row tone-red" type="button" data-status="diagnostic-swing-position" data-entity="${SWING_POSITION_ENTITY}">
+            <ha-icon icon="mdi:gate-alert"></ha-icon>
+            <span><small>Датчик распашных ворот</small><strong data-status-text>Нет данных</strong></span>
+          </button>
           <button class="status-row tone-red" type="button" data-status="diagnostic-sectional-control" data-entity="${SECTIONAL_CONTROL_ENTITY}">
             <ha-icon icon="mdi:lan-disconnect"></ha-icon>
             <span><small>Управление секционными воротами</small><strong data-status-text>Нет данных управления</strong></span>
@@ -1941,6 +1945,7 @@ class NikasAccessPanel extends HTMLElement {
     this.patchStatus("diagnostic-external", this.accessGroupDiagnosticModel(external));
     this.patchStatus("diagnostic-safety", this.accessGroupDiagnosticModel(safety));
     this.patchStatus("diagnostic-sectional-position", sectionalPosition);
+    this.patchStatus("diagnostic-swing-position", swingPosition);
     this.patchStatus("diagnostic-sectional-control", sectionalControl);
     this.patchStatus("diagnostic-swing-control", swingControl);
     this.patchGateConnection(GATES.sectional);
