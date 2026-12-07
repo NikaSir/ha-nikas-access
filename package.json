@@ -11,6 +11,6 @@
     "test": "node scripts/build.mjs --check && node scripts/check-panel.mjs && node tests/shell_v2_harness.mjs && node tests/title_navigation.test.mjs && python -m unittest discover -s tests -v && python scripts/check_repository.py"
   },
   "devDependencies": {
-    "playwright": "1.62.1"
+    "playwright": "1.65.2"
   }
 }
