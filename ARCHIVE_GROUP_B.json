@@ -1,0 +1,70 @@
+{
+  "schema": "nikas-branch-archive-v1",
+  "repository": "NikaSir/ha-nikas-access",
+  "created_date": "2026-12-20",
+  "group": "B",
+  "archive_branch": "archive/group-b-2026-12-20",
+  "warning": "Архив исходных Git-коммитов. Не сливать с main. Не удалять без независимого git bundle.",
+  "branches": [
+    {
+      "name": "chore/nikas-brand-refresh-20260902",
+      "sha": "1faabe13e41f039c8b0f4df5de1be1f1c116fbd1",
+      "merged_pr": 7,
+      "squash_merge_sha": "7856f50322efa806f075824014e42f135a675e20"
+    },
+    {
+      "name": "codex/fix-bottom-tab-labels-20260902",
+      "sha": "8dd8ff5a6b33c057949cf60f1319d0c21716694a",
+      "merged_pr": 9,
+      "squash_merge_sha": "e2ad204de9b7eae87d7d58a50833c4d0e448ca96"
+    },
+    {
+      "name": "codex/fix-ios-scroll-boundary-20260902",
+      "sha": "a05b7fe1b6282b637a37a32c2ae18dc68165bfc6",
+      "merged_pr": 10,
+      "squash_merge_sha": "90ae7549af3010487676a03c86f579fcd938bb89"
+    },
+    {
+      "name": "codex/fleet-maintenance-20260914",
+      "sha": "da473a44f6fe832ff0a4a583f1391363918d3f71",
+      "merged_pr": 15,
+      "squash_merge_sha": "faa60f8f11262288a9cafe84271c7ee21354c7f5"
+    },
+    {
+      "name": "codex/hierarchical-title-navigation",
+      "sha": "23daf76dc3e98c011f4139c7a8bf4e910c876852",
+      "merged_pr": 14,
+      "squash_merge_sha": "a3406417212e3f4de90d68d577174d53f81c9f8e"
+    },
+    {
+      "name": "codex/shell-v2-access-20260902",
+      "sha": "63bb987cb61b233eaed017b8c6d8eee8f590e8b7",
+      "merged_pr": 8,
+      "squash_merge_sha": "c1d3fea3fa5ffaff0a98b69ef84382e082bd48e7"
+    },
+    {
+      "name": "feat/unified-integration-icon-20260902",
+      "sha": "9f52bdd080825bd89cce5a0e0091d39842a4a7ae",
+      "merged_pr": 6,
+      "squash_merge_sha": "88fb4d47cbba3c9c9989d9bda839db8d0cea356e"
+    },
+    {
+      "name": "fix/a08-reconnect-lifecycle",
+      "sha": "45c069b883d18acff8e60d34acfe64263844b08f",
+      "merged_pr": 11,
+      "squash_merge_sha": "2a5cfb7ce8716ec79bbbf01427e62d89e790313d"
+    },
+    {
+      "name": "fix/a19-standard-v2-2",
+      "sha": "c027ed2a5829d89ffc987cac3c121c9ce53de3c7",
+      "merged_pr": 12,
+      "squash_merge_sha": "afdb7d2999d06a96540c4700c116546f43994855"
+    },
+    {
+      "name": "fix/required-python-syntax-validation",
+      "sha": "29b8c01f654e501d28da4956d00accde98a26b33",
+      "merged_pr": 13,
+      "squash_merge_sha": "e7ce2a63b628cfb854ed056d848c7c93101da2f1"
+    }
+  ]
+}
